@@ -6,6 +6,34 @@ BeaconDesk turns rough community incident reports into a structured handover tha
 
 BeaconDesk does not contact emergency services and does not provide medical advice. For immediate danger, contact your local emergency number.
 
+## Chosen vertical
+
+**Emergency and disaster response:** community incident intake and responder handover. BeaconDesk helps a community member or coordinator turn fragmented incident notes into a clearer report for a human response team.
+
+## Approach and decision logic
+
+The app accepts rough text, a scene photo, and/or a voice memo. Gemini extracts a structured incident snapshot with evidence and uncertainty. A second Gemini pass audits the draft for unsupported details and contradictions. Deterministic checks then review key fields, public-alert PII, and hazard-specific safety notes. Missing or conflicting information lowers readiness and keeps sharing actions locked until a person reviews the report.
+
+With no API key, the practice mode recognizes only its clearly labeled fictional scenarios. Unknown reports stay unclassified rather than receiving invented incident details.
+
+## How the solution works
+
+1. Enter a report, attach a photo or audio memo, and optionally add coordinates for weather context.
+2. The server masks text identifiers and removes image metadata before processing.
+3. Gemini creates the structured report and a separate audit.
+4. The verification gate displays evidence, confidence, missing details, and follow-up questions.
+5. A human reviews or signs off before the app enables handover exports.
+
+BeaconDesk does not dispatch units, contact authorities, or make decisions on a responder's behalf.
+
+## Assumptions
+
+- The person using the app is gathering information for a human coordinator; they will confirm it with the reporter before sharing.
+- Location and affected-person counts can be unknown. The app should preserve that uncertainty instead of guessing.
+- Weather is optional context and does not verify an incident.
+- Demo examples are fictional and must not be treated as real alerts.
+- There is no external dispatch integration or persistent database; audit review records are held in the running app instance.
+
 ## Run locally
 
 1. Create a virtual environment and install `requirements.txt`.
@@ -19,7 +47,7 @@ Install the development dependencies and run the automated suite:
 
 ```bash
 python -m pip install -r requirements-dev.txt
-python -m pytest --cov=app --cov-branch --cov-report=term-missing
+python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-fail-under=80
 ```
 
 The suite checks PII masking, image metadata removal, accepted upload formats, request validation, security headers, safe provider-error handling, signed human review, and accessible/SEO markup. GitHub Actions runs it for every push to `main` and every pull request.
