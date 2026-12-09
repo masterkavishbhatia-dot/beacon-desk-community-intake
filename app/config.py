@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 
 class Settings(BaseModel):
-    """Runtime settings for Gemini Life Bridge."""
+    """Runtime settings for BeaconDesk."""
 
     app_name: str = "BeaconDesk — Community Incident Intake"
     app_env: str = os.getenv("APP_ENV", "development")

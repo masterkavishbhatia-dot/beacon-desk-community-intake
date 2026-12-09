@@ -1,0 +1,17 @@
+{
+  "name": "BeaconDesk — Community Incident Intake",
+  "short_name": "BeaconDesk",
+  "description": "Organize community incident reports into a human-reviewed handover.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c1916",
+  "theme_color": "#0c1916",
+  "icons": [
+    {
+      "src": "/static/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

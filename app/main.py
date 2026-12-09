@@ -14,7 +14,7 @@ import uuid
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 
 
 def create_app() -> FastAPI:
-    """Application factory for Gemini Life Bridge."""
+    """Application factory for BeaconDesk."""
     settings = get_settings()
     app = FastAPI(
         title=settings.app_name,
@@ -66,6 +66,25 @@ def create_app() -> FastAPI:
     @app.get("/", include_in_schema=False)
     async def index() -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html")
+
+    @app.get("/robots.txt", include_in_schema=False)
+    async def robots_txt() -> PlainTextResponse:
+        return PlainTextResponse(
+            "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /healthz\n"
+            "Sitemap: https://beacon-desk-community-intake.vercel.app/sitemap.xml\n"
+        )
+
+    @app.get("/sitemap.xml", include_in_schema=False)
+    async def sitemap_xml() -> Response:
+        return Response(
+            content=(
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                '<url><loc>https://beacon-desk-community-intake.vercel.app/</loc></url>'
+                '</urlset>'
+            ),
+            media_type="application/xml",
+        )
 
     @app.get("/healthz")
     async def healthz() -> dict:
@@ -210,7 +229,7 @@ def create_app() -> FastAPI:
         signing_secret = (
             os.getenv("AUDIT_SIGNING_SECRET", "").strip()
             or current_settings.gemini_api_key
-            or "gemini-life-bridge-demo-salt"
+            or "beacon-desk-demo-salt"
         )
         signing_key = hashlib.sha256(signing_secret.encode("utf-8")).digest()
         audit_signature = hmac.new(signing_key, audit_id.encode("utf-8"), hashlib.sha256).hexdigest()[:24]
@@ -247,7 +266,7 @@ def create_app() -> FastAPI:
         signing_secret = (
             os.getenv("AUDIT_SIGNING_SECRET", "").strip()
             or current_settings.gemini_api_key
-            or "gemini-life-bridge-demo-salt"
+            or "beacon-desk-demo-salt"
         )
         signing_key = hashlib.sha256(signing_secret.encode("utf-8")).digest()
         expected_sig = hmac.new(

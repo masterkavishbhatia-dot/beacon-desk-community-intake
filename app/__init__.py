@@ -1,1 +1,1 @@
-"""Gemini Life Bridge package."""
+"""BeaconDesk community incident intake application."""
